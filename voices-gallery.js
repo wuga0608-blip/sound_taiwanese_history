@@ -1440,8 +1440,8 @@ const tplay=$('tplay'),texit=$('texit'),tpos=$('tpos'),ui=$('ui'),thold=$('thold
 const camD=new THREE.PerspectiveCamera(),sstep=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};let lookMix=0;
 // position rides the path; the view turns by a damped slerp. Within 5 m of a screen the gaze drifts from the path onto the screen, so arriving needs no jump.
 function tourCam(dt,snap){const L=TOUR.len,u=Math.min(1,tour.u),p=TOUR.cp.getPointAt(u),ua=Math.min(1,u+3.2/L),fw=TOUR.cp.getPointAt(ua).add(TOUR.cp.getTangentAt(ua));
-  let want=0;if(tour.hold!=null){want=1;tour.li=tour.hold}else{const st=TOUR.stops[tour.ns];if(st){const d=(st.u-u)*L;if(d>=0&&d<5){want=sstep(1-d/5);tour.li=st.i}}}
-  lookMix=snap?want:lookMix+(want-lookMix)*(1-Math.exp(-dt*2.6));
+  let want=0;if(tour.hold!=null){want=1;tour.li=tour.hold}else{const st=TOUR.stops[tour.ns];if(st){const d=(st.u-u)*L;if(d>=0&&d<3.1){want=sstep(1-d/3.1);tour.li=st.i}}}
+  lookMix=snap?want:lookMix+(want-lookMix)*(1-Math.exp(-dt*7));
   const FB=68;
   let gm=0,gt=null;TOUR.gl.forEach(([c,r,t])=>{const g=sstep(1-Math.hypot(p.x-c[0],p.z-c[1])/r);if(g>gm){gm=g;gt=t}});tour.g=gm;if(gt)fw.lerp(gt,gm*.85*(1-lookMix));
   const q=VIEWPOS[tour.li];if(q)fw.lerp(V(q[3],q[4],q[5]),lookMix);
@@ -1450,29 +1450,29 @@ function tourCam(dt,snap){const L=TOUR.len,u=Math.min(1,tour.u),p=TOUR.cp.getPoi
     fw.y-=.24*k*Math.hypot(fw.x-p.x,fw.z-p.z);
   }
   camera.position.copy(p);camD.position.copy(p);camD.lookAt(fw);
-  if(snap)camera.quaternion.copy(camD.quaternion);else{const an=camera.quaternion.angleTo(camD.quaternion);camera.quaternion.rotateTowards(camD.quaternion,Math.min(an*(1-Math.exp(-dt*2.6)),rad(82)*dt))} // damped, and never faster than 82°/s
+  if(snap)camera.quaternion.copy(camD.quaternion);else{const an=camera.quaternion.angleTo(camD.quaternion);camera.quaternion.rotateTowards(camD.quaternion,Math.min(an*(1-Math.exp(-dt*5)),rad(125)*dt))} // damped, and never faster than 82°/s
   let f=FB;const sc=SCR[tour.li];if(sc&&q){ // field of view that keeps all four corners of the slide inside the free part of the window
     const w=sc.geometry.parameters.width/2,h=sc.geometry.parameters.height/2;camD.updateMatrixWorld(true);camD.matrixWorldInverse.copy(camD.matrixWorld).invert();sc.updateWorldMatrix(true,false);let tn=0;
     [[-w,-h],[w,-h],[w,h],[-w,h]].forEach(([x,y])=>{const v=sc.localToWorld(tgt.set(x,y,0)).applyMatrix4(camD.matrixWorldInverse);tn=Math.max(tn,Math.abs(v.y/v.z),Math.abs(v.x/v.z)/Math.max(.25,effA))});
     f=FB+(Math.min(104,Math.max(24,2*Math.atan(tn*1.1)*180/Math.PI))-FB)*sstep((lookMix-.45)/.55)}
-  if(Math.abs(camera.fov-f)>.05){camera.fov=snap?f:camera.fov+(f-camera.fov)*(1-Math.exp(-dt*2));camera.updateProjectionMatrix()}}
+  if(Math.abs(camera.fov-f)>.05){camera.fov=snap?f:camera.fov+(f-camera.fov)*(1-Math.exp(-dt*8));camera.updateProjectionMatrix()}}
 // opening shot: the tour begins on the front view of the main entrance, holds it, then glides to the start of the route
-const IT=4.2,IP=new THREE.Vector3(),IQ=new THREE.Quaternion(),IQ0=new THREE.Quaternion();
-function introCam(){const e=VW.entry,k=sstep((tour.it-1.8)/(IT-1.8));tourCam(0,true);const f=camera.fov;IP.copy(camera.position);IQ.copy(camera.quaternion);
+const IT=2.15,IP=new THREE.Vector3(),IQ=new THREE.Quaternion(),IQ0=new THREE.Quaternion();
+function introCam(){const e=VW.entry,k=sstep(tour.it/IT);tourCam(0,true);const f=camera.fov;IP.copy(camera.position);IQ.copy(camera.quaternion);
   camD.position.set(e[0],e[1],e[2]);camD.lookAt(e[3],e[4],e[5]);IQ0.copy(camD.quaternion);
   camera.position.set(e[0],e[1],e[2]).lerp(IP,k);camera.quaternion.copy(IQ0).slerp(IQ,k);camera.fov=e[6]+(f-e[6])*k;camera.updateProjectionMatrix()}
 function holdUI(){const i=tour.hold,n=DECK[i].p.length;$('tinfo').textContent=DECK[i].n+(i===4?'　':'簡報　')+(cur[i]+1)+' / '+n;tpv.disabled=!cur[i];tnx.textContent=cur[i]>=n-1?'繼續參觀':'下一頁'}
 function hold(i){DECK[i].p.forEach(slideTex);tour.play=false;tour.hold=i;setPage(i,0);thold.hidden=false;tplay.textContent='跳過簡報，繼續參觀';holdUI()}
-function resume(){tour.hold=null;thold.hidden=true;tour.play=true;tour.v=0;tplay.textContent='暫停'}
+function resume(){clock.getDelta();tour.hold=null;thold.hidden=true;tour.play=true;tour.v=0;tplay.textContent='暫停'}
 tnx.addEventListener('click',()=>{const i=tour.hold;if(i==null)return;if(cur[i]<DECK[i].p.length-1){setPage(i,cur[i]+1);holdUI()}else resume()});
 tpv.addEventListener('click',()=>{const i=tour.hold;if(i!=null){setPage(i,cur[i]-1);holdUI()}});
-tplay.addEventListener('click',()=>{
+tplay.addEventListener('click',()=>{clock.getDelta();
   if(tour.hold!=null){resume();return}
   if(!tour.on){tour.on=true;tour.u=0;tour.ns=0;tour.it=0;controls.enabled=false;camera.fov=68;camera.updateProjectionMatrix();gLab.visible=false;ui.classList.add('tour');texit.hidden=tpos.hidden=false;resize();introCam()}
   if(tour.u>=1){tour.u=0;tour.ns=0;tour.it=0;markReset();introCam()}
   tour.play=!tour.play;tour.v=0;tplay.textContent=tour.play?'暫停':'繼續播放'});
 texit.addEventListener('click',()=>{markReset();MARK.forEach(g=>{g.visible=false;g.userData.s=0});tour.on=tour.play=false;tour.hold=null;thold.hidden=true;controls.enabled=true;ui.classList.remove('tour');texit.hidden=tpos.hidden=true;tplay.textContent='播放動線導覽';applyToggles();resize();setView('persp')});
-tpos.addEventListener('input',()=>{tour.it=IT;tour.u=tpos.value/1000;tour.play=false;tour.hold=null;thold.hidden=true;const k=TOUR.stops.findIndex(q=>q.u>tour.u+1e-4);tour.ns=k<0?TOUR.stops.length:k;markReset();tplay.textContent='繼續播放';tourCam(0,true)});
+tpos.addEventListener('input',()=>{tour.it=IT;tour.u=tpos.value/1000;routeTime=timeFor(tour.u);tour.play=false;tour.hold=null;thold.hidden=true;const k=TOUR.stops.findIndex(q=>q.u>tour.u+1e-4);tour.ns=k<0?TOUR.stops.length:k;markReset();tplay.textContent='繼續播放';tourCam(0,true)});
 const clock=new THREE.Clock();
 // signposts: a plate rises at its spot when the camera enters that space. If it would leave the picture while the visitor is still there,
 // it glides along just ahead of the view until it has been wholly on screen for three seconds in total; after that it is left where it stands.
@@ -1496,7 +1496,20 @@ function markTick(dt){mfr++;camera.updateMatrixWorld();camera.matrixWorldInverse
     if(u.fol){followPos(0,mdes);g.position.lerp(mdes,1-Math.exp(-dt*7))}
     if((mfr+u.i)%2===0||u.fol)u.ok=plateOK(g);
     if(u.ok)u.seen+=dt;else u.fol=true})}
-const ZS=[[19.5,23.6,.8],[23.6,28.5,.88],[28.5,32.6,.55],[32.6,37.4,.64],[37.4,38.7,.9],[38.7,40.8,.55],[40.8,41.9,.9],[41.9,45.6,.6],[44.5,51,.6],[51,138.4,1.0],[138.4,146.5,.54],[160.5,196,1.18]];
+
+let routeTime=0;
+const weights=new Float64Array(4097);
+for(let i=1;i<=4096;i++){
+ const m=(i-.5)*TOUR.len/4096;
+ weights[i]=weights[i-1]+1+.58*(1-sstep((m-41)/7))+.22*(1-sstep((m-8)/7));
+}
+const timeFor=u=>{const x=u*4096,j=Math.min(4095,Math.floor(x));return 90*(weights[j]+(x-j)*(weights[j+1]-weights[j]))/weights[4096]};
+function routeAt(t){
+ let l=0,r=4096;const x=t*weights[4096]/90;
+ while(r-l>1){const m=(l+r)>>1;if(weights[m]<x)l=m;else r=m}
+ return (l+(x-weights[l])/(weights[r]-weights[l]))/4096
+}
+document.addEventListener('visibilitychange',()=>clock.getDelta());
 const markReset=()=>MARK.forEach(g=>{const u=g.userData;u.seen=0;u.s=0;u.was=false;g.visible=false;u.fol=false;u.ok=false;g.position.set(u.ax,0,u.az)});
 const walking=(()=>{
  const spots=[["總入口","台灣女聲",[-9.399999618530273,1.600000023841858,-0.5,-6.40037727355957,1.6476130485534668,-0.49999988079071045,47.9999979206271]],["展間一","桌面之下",[8.5,1.600000023841858,0,11.43617057800293,2.1219863891601562,-0.326240599155426,70.0000065013869]],["展間一","說明板右側的簡報",[8.5,1.6,0,10.37,1.75,4.235,49]],["展間一","被壓住的紙",[10.470000267028809,1.5700000524520874,-1.659999966621399,10.142048835754395,3.0331668853759766,-4.258382320404053,77.00000100435535]],["展間一","窄道與失衡的秤",[14.630000114440918,1.6100000143051147,-3.950000047683716,15.645334243774414,1.7308731079101562,-1.1296298503875732,67.99999733881295]],["展間一","第四支桌腳",[18.950000762939453,1.590000033378601,1.7000000476837158,17.572528839111328,3.91886043548584,2.995756149291992,72.00000200358254]],["展間一","空著的巨椅",[18.5,1.600000023841858,3,18.85646629333496,3.2932143211364746,0.5492944717407227,67.99999733881295]],["展間二","巨椅下的簡報",[18.25,1.6,-0.68,18.25,1.75,-3.715,48]],["展間交界","走向展間二",[18.719999313354492,1.6399999856948853,1.600000023841858,21.710676193237305,1.692376732826233,1.3695454597473145,65.00000067042492]],["展間二","找回憤怒之聲",[23.299999237060547,1.600000023841858,3.2899999618530273,24.3741512298584,1.795959711074829,0.4957563877105713,54.999999253784715]],["展間二","共享中心",[26.68000030517578,1.600000023841858,1.5499999523162842,29.67715835571289,1.7272924184799194,1.5789299011230469,78.00000217054775]],["展間二","A　獨立樂團",[28.13137435913086,1.600000023841858,-2.1164138317108154,25.836584091186523,1.8208527565002441,-4.0360918045043945,67.99999733881295]],["展間二","B　古典樂",[35.68887710571289,1.600000023841858,-1.9573849439620972,38.027381896972656,1.6081207990646362,-3.8365674018859863,65.99999500642815]],["展間二","C　流行音樂",[31.5,1.600000023841858,-2.880000114440918,31.899433135986328,1.6630685329437256,-5.852621078491211,70.0000065013869]],["展間二","D　婦運與社運歌曲",[34.13999938964844,1.649999976158142,4.519999980926514,35.70280456542969,1.506221890449524,7.076749324798584,71.00000083739013]],["展間二","E　嘻哈與饒舌",[28.903217315673828,1.600000023841858,5.516074180603027,27.135517120361328,1.7309175729751587,7.936424732208252,67.99999733881295]],["展間交界","格柵與展間三入口",[37.52000045776367,1.600000023841858,1.2899999618530273,40.51443099975586,1.6391711235046387,1.4684473276138306,72.00000200358254]],["展間三","展間入口簡報",[40.56,1.6,0.68,39.97,1.75,3.566,51]],["展間三","把我們的憤怒留下來、傳出去",[44.47999954223633,1.600000023841858,3.990000009536743,42.854251861572266,1.4928076267242432,6.5090179443359375,78.99999650655097]],["展間三","半透明直式薄片",[41.900001525878906,1.559999942779541,1.2599999904632568,44.670082092285156,1.4254215955734253,2.4039201736450195,65.99999500642815]],["展間三","知識展板",[47.119998931884766,1.600000023841858,-1.149999976158142,46.53165054321289,1.6000005006790161,-4.091742515563965,67.00000300280972]],["展間三","弧形螢幕",[46.43000030517578,1.600000023841858,1.559999942779541,49.42924118041992,1.6648988723754883,1.5785422325134277,53.99999808759232]],["展間三","投稿席入口",[47.720001220703125,1.600000023841858,8.390000343322754,49.7462158203125,1.1251055002212524,10.55077075958252,65.00000067042492]],["展間三","防窺操作席",[49.96799850463867,1.4859999418258667,10.390000343322754,50.36763000488281,-0.39711320400238037,12.690908432006836,51.999999170302104]],["展間三","旁觀席",[46.470001220703125,1.1799999475479126,4.059999942779541,49.24367904663086,1.4033238887786865,2.938915729522705,68.99999850500534]],["展覽歌單","展覽歌單",[50,1.6,-2.24,50.24,1.75,-4.968,51]]],list=$('jumpRoom'),box=$('stride'),el=renderer.domElement,keys=new Set();
@@ -1606,18 +1619,24 @@ function placeLabels(){
  }
 }
 function tick(dt){
-  if(walking.active)walking.tick(dt);else if(tour.on){const intro=tour.play&&tour.it<IT;if(intro)tour.it+=dt;else if(tour.play){const L=TOUR.len,u=tour.u,st=TOUR.stops[tour.ns],cp=TOUR.cp;
-      // slow down for the bend ahead and the bend just taken, and ease to a halt in front of a screen
-      const t0=cp.getTangentAt(u),turn=Math.max(t0.angleTo(cp.getTangentAt(Math.min(1,u+1.8/L))),cp.getTangentAt(Math.max(0,u-.9/L)).angleTo(t0));
-      let vt=3.6*Math.max(.47,1-1.1*turn);if(st)vt*=Math.max(.1,Math.min(1,(st.u-u)*L/3.2));
-      vt*=1-.4*tour.g;{const f=camera.getWorldDirection(tgt);f.y=0;vt*=Math.max(.52,1-(1-lookMix)*(1-tour.g)*f.angleTo(t0)/2.8)} // wait for the view to come round before walking on
-      {const sm=u*L;ZS.forEach(([a,b,f])=>{if(sm>=a&&sm<b)vt*=f})}
-      tour.v+=(vt-tour.v)*(1-Math.exp(-dt*2.4));let nu=u+dt*tour.v/L;
-      if(st&&nu>=st.u){nu=st.u;tour.ns++;tour.v=0;hold(st.i)}
-      tour.u=nu;tpos.value=nu*1000;if(nu>=1){tour.u=1;tour.play=false;tplay.textContent='重新播放'}}
-    if(intro)introCam();else tourCam(dt,false);
+  if(walking.active)walking.tick(dt);else if(tour.on){
+    if(tour.play&&!document.hidden){
+      if(tour.it<IT){
+        routeTime=0;const step=Math.min(dt,IT-tour.it);tour.it+=step;dt-=step;
+        introCam();
+      }
+      if(tour.it>=IT){
+        const st=TOUR.stops[tour.ns],end=st?timeFor(st.u):90;
+        routeTime=Math.min(end,routeTime+dt);
+        tour.u=routeTime>=end?(st?st.u:1):routeAt(routeTime);
+        if(st&&routeTime>=end){tour.ns++;hold(st.i)}
+        tpos.value=tour.u*1000;
+        if(tour.u>=1){tour.play=false;tplay.textContent='重新播放'}
+        tourCam(dt,false)
+      }
+    }else if(tour.hold!=null)tourCam(dt,false);
     markTick(dt)}
   else controls.update();
   if(gLab.visible)placeLabels();overhead.update();panelRig.update();renderer.render(scene,camera)}
-(function loop(){requestAnimationFrame(loop);if(document.getElementById("photos")?.hidden!==false)tick(Math.min(.05,clock.getDelta()))})();
+(function loop(){requestAnimationFrame(loop);if(document.getElementById("photos")?.hidden!==false)tick(Math.min(tour.on?Infinity:.05,clock.getDelta()))})();
 }
