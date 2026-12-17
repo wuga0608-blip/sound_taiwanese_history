@@ -39,7 +39,7 @@ const M={ground:mat(0xcbcaca),fDark:mat(0x4a4949),fMid:mat(0xa9a8a8),fLight:mat(
 
 let room,gPan,gCeil,gRoute,gLine,gLab,TOUR=null,LABELS=[],PANELS=[],SCR=[],VIEWPOS=[],MARK=[],OCC=[];
 // the slide deck, split by gallery; each part plays on that gallery's screen
-const DECK=[{n:'總入口',p:[1,2,3,4,5]},{n:'展間一',p:[6,7,8,9,10,11,12,13]},{n:'展間二',p:[14,15,16,17,18,19,20,21]},{n:'展間三',p:[22,23,24,25]},{n:'展覽歌單',p:[26,27]}],cur=[0,0,0,0,0];
+const DECK=[{n:'總入口',p:[1,2,3,4,5]},{n:'展間一',p:[6,7,8]},{n:'展間二',p:[9,10,11,12,13,14,15]},{n:'展間三',p:[16]},{n:'展覽歌單',p:[17]}],cur=[0,0,0,0,0];
 const srcOf=n=>window.__A['slides/s-'+String(n).padStart(2,'0')+'.jpg'],ldr=new THREE.TextureLoader(),STX={},IMG={};
 const ltex=u=>{const t=ldr.load(u);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;return t};
 const slideTex=n=>STX[n]||(STX[n]=ltex(srcOf(n))),imat=f=>IMG[f]||(IMG[f]=new THREE.MeshBasicMaterial({map:ltex('img/'+f+'.jpg')}));
