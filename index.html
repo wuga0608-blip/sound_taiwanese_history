@@ -98,7 +98,7 @@ details ul{margin:0 0 8px;padding-left:18px}
     <button data-v="g2">展間二</button>
     <button data-v="g3">展間三</button><button style="grid-column:1/-1" data-v="exitCourt">出口俯視</button>
   </div>
-  <div class="tourbar"><button id="tplay" class="on">播放動線導覽</button><button id="texit" hidden>結束導覽</button><input id="tpos" type="range" min="0" max="1000" value="0" aria-label="導覽進度" hidden>
+  <div class="tourbar"><button id="tplay" class="on">開始自動導覽</button><button id="texit" hidden>結束導覽</button><input id="tpos" type="range" min="0" max="1000" value="0" aria-label="導覽進度" hidden>
     <label class="showTag"><input type="checkbox" checked id="tourTags">名牌標示</label><div id="thold" hidden><span id="tinfo"></span><button id="tpv">上一頁</button><button id="tnx" class="on">下一頁</button></div></div>
   <div class="decks"><button data-d="0">入口</button><button data-d="1">展間一</button><button data-d="2">展間二</button><button data-d="3">展間三</button><button data-d="4">歌單</button></div>
   <label class="chk"><input id="txt" type="checkbox" checked> 文字圖層（關閉後只看形體）</label>
@@ -125,9 +125,16 @@ details ul{margin:0 0 8px;padding-left:18px}
       <li>燈位、音響方向、吊掛與法規未檢核，不作施工依據。</li>
     </ul>
   </details>
-  <p class="hint">拖曳旋轉、滾輪縮放、右鍵平移。橘色人形高 1.7m。點場景裡的電子螢幕可以翻閱簡報；導覽走到螢幕前會停下，翻完最後一頁再按一次就繼續。</p>
+  <p class="hint">拖曳旋轉、滾輪縮放、右鍵平移。橘色人形高 1.7m。點場景裡的電子螢幕可以翻閱簡報；自動導覽會在五站螢幕前停下，翻完最後一頁再按一次就繼續。</p>
 </aside>
-<div id="viewer" hidden role="dialog" aria-label="簡報">
+<style>
+#silence,#playClip,#viewer #playClip{background:#96232a;color:white;border:1px solid #ffffff66;padding:5px 13px;font-size:14px;box-shadow:0 2px 8px #0002;min-height:36px}
+#silence{position:fixed;right:12px;bottom:12px;z-index:12;background:#252123ed}
+#thold #playClip{grid-column:1/-1}
+#viewer .vnav .opera,#thold .opera{grid-column:1/-1;background:#96232a;color:white;padding:7px 10px;font-size:14px;border-radius:8px;border:1px solid #ffffff66} .opera[hidden]{display:none!important} #playClip:disabled{opacity:.75}
+.vnav{flex-wrap:wrap;padding-right:105px;padding-left:105px}
+@media(max-width:700px){.vnav{padding:6px 4px 49px}.vnav button{min-width:78px}#silence{bottom:5px;right:6px}}
+</style><button id="silence">靜音</button><button id="playClip" hidden></button><div id="viewer" hidden role="dialog" aria-label="簡報">
   <div class="vbar"><div class="vtabs"><button data-d="0">總入口</button><button data-d="1">展間一</button><button data-d="2">展間二</button><button data-d="3">展間三</button><button data-d="4">歌單</button></div>
     <span id="vpg"></span><button id="vsee">在場景中看這塊螢幕</button><button id="vclose">關閉</button></div>
   <div id="vscroll"></div>
@@ -1186,8 +1193,8 @@ details ul{margin:0 0 8px;padding-left:18px}
 	THREE.OrbitControls = OrbitControls;
 
 } )();
-</script><script src="./voices-media.js"></script>
-<script src="./voices-gallery.js"></script>
+</script><script src="./voices21-3.js"></script>
+<script src="./voices21-4.js"></script>
 <style>
 #photoOpen{width:100%;margin-bottom:10px;background:#8e2025;color:#fff;border:none}
 #photos[hidden]{display:none!important}
@@ -1220,7 +1227,7 @@ details ul{margin:0 0 8px;padding-left:18px}
 <button type="button" id="photoExitLarge">顯示工具列</button>
 <footer><small id="photoCount"></small><select aria-label="選擇展間與視角" id="photoList"></select><button type="button" aria-label="上一張" id="photoBack">←</button><button type="button" aria-label="下一張" id="photoNext">→</button></footer>
 </section>
-<script src="./voices-photos.js"></script>
+<script src="./voices21-5.js"></script>
 
 
 </body>
